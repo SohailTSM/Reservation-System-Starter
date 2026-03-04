@@ -1,0 +1,148 @@
+@startuml Strategy Pattern - AFTER Implementation
+
+title Strategy Pattern - Payment Processing (AFTER)\nFlight Reservation System - Team 37
+
+' Style configuration
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor<<Interface>> #E1F5FE
+    BorderColor<<Interface>> #01579B
+    BackgroundColor<<Strategy>> #FFF9C4
+    BorderColor<<Strategy>> #F57F17
+    BackgroundColor<<Context>> #E8F5E9
+    BorderColor<<Context>> #2E7D32
+}
+
+' PaymentStrategy Interface
+interface PaymentStrategy <<Interface>> {
+    + {abstract} pay(amount: double): boolean
+    + {abstract} isValid(): boolean
+}
+
+' Concrete Strategy: Credit Card
+class CreditCardPaymentStrategy <<Strategy>> {
+    - creditCard: CreditCard
+    - LOGGER: Logger {static}
+    
+    + CreditCardPaymentStrategy(creditCard: CreditCard)
+    + pay(amount: double): boolean
+    + isValid(): boolean
+}
+
+' Concrete Strategy: PayPal
+class PayPalPaymentStrategy <<Strategy>> {
+    - email: String
+    - password: String
+    - LOGGER: Logger {static}
+    
+    + PayPalPaymentStrategy(email: String, password: String)
+    + pay(amount: double): boolean
+    + isValid(): boolean
+}
+
+' Context: FlightOrder
+class FlightOrder <<Context>> {
+    - flights: List<ScheduledFlight>
+    - paymentStrategy: PaymentStrategy
+    - noFlyList: List<String> {static}
+    
+    + setPaymentStrategy(paymentStrategy: PaymentStrategy): void
+    + processOrder(): boolean
+    + processOrderWithCreditCard(creditCard: CreditCard): boolean
+    + processOrderWithPayPal(email: String, password: String): boolean
+    - isOrderValid(...): boolean
+    - cardIsPresentAndValid(card: CreditCard): boolean
+}
+
+' Supporting Classes
+class CreditCard {
+    - number: String
+    - expirationDate: Date
+    - cvv: String
+    - amount: double
+    - valid: boolean
+    
+    + isValid(): boolean
+    + getAmount(): double
+    + setAmount(amount: double): void
+}
+
+class Paypal {
+    + DATA_BASE: HashMap<String, String> {static}
+}
+
+' Relationships
+PaymentStrategy <|.. CreditCardPaymentStrategy : implements
+PaymentStrategy <|.. PayPalPaymentStrategy : implements
+
+FlightOrder --> PaymentStrategy : uses
+FlightOrder ..> CreditCardPaymentStrategy : creates
+FlightOrder ..> PayPalPaymentStrategy : creates
+
+CreditCardPaymentStrategy --> CreditCard : uses
+PayPalPaymentStrategy --> Paypal : validates
+
+' Notes
+note right of PaymentStrategy
+    **Strategy Interface**
+    • Defines contract for payment methods
+    • Two methods: pay() and isValid()
+    • Enables polymorphic payment processing
+end note
+
+note left of FlightOrder
+    **Context (AFTER)**
+    • Holds PaymentStrategy reference
+    • Delegates payment to strategy
+    • Removed hard-coded payment logic
+    • System.out → Logger 
+    • Unused parameters removed 
+    
+    **Metrics Improvement:**
+    • LOC: 231 → 198 (-14%)
+    • AMC: 16.62 → 13.92 (-16%)
+    • LCOM: 64 → 60 (-6%)
+end note
+
+note bottom of CreditCardPaymentStrategy
+    **Credit Card Strategy**
+    • Encapsulates credit card payment logic
+    • Validates card before payment
+    • Uses Logger instead of System.out
+    • Throws IllegalStateException on limit
+    
+    **Metrics:**
+    • WMC: 4, CBO: 4
+    • LOC: 62, AMC: 14.00
+end note
+
+note bottom of PayPalPaymentStrategy
+    **PayPal Strategy**
+    • Encapsulates PayPal payment logic
+    • Validates email/password via Paypal.DATA_BASE
+    • Uses Logger for consistency
+    
+    **Metrics:**
+    • WMC: 4, CBO: 4
+    • LOC: 50, AMC: 10.75
+end note
+
+legend top right
+    **Pattern Benefits:**
+    Payment logic extracted from FlightOrder
+    Easy to add new payment methods
+    Each strategy is independently testable
+    Open/Closed Principle: Open for extension, closed for modification
+    Eliminated code duplication in payment processing
+    Replaced System.out with proper logging
+    
+    **Classes:**
+    • 1 Interface (PaymentStrategy)
+    • 2 Concrete Strategies
+    • 1 Context (FlightOrder)
+    • Total: 4 new/modified classes
+endlegend
+
+@enduml

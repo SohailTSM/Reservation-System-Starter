@@ -1,0 +1,71 @@
+@startuml Strategy Pattern - Before
+title Strategy Pattern - Payment Processing (BEFORE)
+skinparam classAttributeIconSize 0
+
+class Order {
+    - id: UUID
+    - price: double
+    - isClosed: boolean
+    - customer: Customer
+    - passengers: List<Passenger>
+    + Order()
+    + getId(): UUID
+    + getPrice(): double
+    + setPrice(double): void
+    + isClosed(): boolean
+    + setClosed(): void
+    + getCustomer(): Customer
+    + setCustomer(Customer): void
+    + getPassengers(): List<Passenger>
+    + setPassengers(List<Passenger>): void
+}
+
+class FlightOrder {
+    - flights: List<ScheduledFlight>
+    - {static} noFlyList: List<String>
+    + FlightOrder(List<ScheduledFlight>)
+    + {static} getNoFlyList(): List<String>
+    + getScheduledFlights(): List<ScheduledFlight>
+    - isOrderValid(Customer, List<String>, List<ScheduledFlight>): boolean
+    + processOrderWithCreditCardDetail(String, Date, String): boolean
+    + processOrderWithCreditCard(CreditCard): boolean
+    - cardIsPresentAndValid(CreditCard): boolean
+    + processOrderWithPayPal(String, String): boolean
+    + payWithCreditCard(CreditCard, double): boolean
+    + payWithPayPal(String, String, double): boolean
+}
+
+class CreditCard {
+    - amount: double
+    - number: String
+    - date: Date
+    - cvv: String
+    - valid: boolean
+    + CreditCard(String, Date, String)
+    + setAmount(double): void
+    + getAmount(): double
+    + isValid(): boolean
+    + setValid(): void
+}
+
+class Paypal {
+    + {static} DATA_BASE: Map<String, String>
+}
+
+note right of FlightOrder
+  **Problems:**
+  - Payment logic tightly coupled in FlightOrder
+  - Hard-coded payment methods
+  - Violates Single Responsibility Principle
+  - Difficult to add new payment methods
+  - High coupling (CBO = 7)
+  - Poor cohesion (LCOM = 64)
+  - High complexity (AMC = 16.62)
+end note
+
+Order <|-- FlightOrder
+FlightOrder ..> CreditCard : uses
+FlightOrder ..> Paypal : uses
+FlightOrder "1" *-- "many" ScheduledFlight : contains
+
+@enduml

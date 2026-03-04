@@ -1,0 +1,213 @@
+@startuml Adapter Pattern - AFTER Implementation
+
+title Adapter Pattern - Aircraft Hierarchy (AFTER)\nFlight Reservation System - Team 37
+
+' Style configuration
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor<<Interface>> #E1F5FE
+    BorderColor<<Interface>> #01579B
+    BackgroundColor<<Abstract>> #F3E5F5
+    BorderColor<<Abstract>> #6A1B9A
+    BackgroundColor<<Concrete>> #FFF9C4
+    BorderColor<<Concrete>> #F57F17
+    BackgroundColor<<Config>> #E0F2F1
+    BorderColor<<Config>> #00695C
+}
+
+' Target Interface
+interface Aircraft <<Interface>> {
+    + {abstract} getModel(): String
+    + {abstract} getPassengerCapacity(): int
+    + {abstract} getCrewCapacity(): int
+}
+
+' Abstract Base (Common Logic)
+abstract class BaseAircraft <<Abstract>> {
+    # model: String
+    # passengerCapacity: int
+    # crewCapacity: int
+    
+    # BaseAircraft(model: String, modelConfigs: Map<String, AircraftConfig>)
+    + getModel(): String
+    + getPassengerCapacity(): int
+    + getCrewCapacity(): int
+}
+
+' Configuration Data Class
+class AircraftConfig <<Config>> {
+    ~ passengerCapacity: int {final}
+    ~ crewCapacity: int {final}
+    
+    ~ AircraftConfig(passengerCapacity: int, crewCapacity: int)
+}
+
+' Concrete Adapters
+class PassengerPlane <<Concrete>> {
+    - MODEL_CONFIGS: Map<String, AircraftConfig> {static}
+    
+    {static} A380: (500, 42)
+    {static} A350: (320, 40)
+    {static} Embraer 190: (25, 5)
+    {static} Antonov AN2: (15, 3)
+    
+    + PassengerPlane(model: String)
+}
+
+class Helicopter <<Concrete>> {
+    - MODEL_CONFIGS: Map<String, AircraftConfig> {static}
+    
+    {static} H1: (4, 2)
+    {static} H2: (6, 2)
+    
+    + Helicopter(model: String)
+}
+
+class PassengerDrone <<Concrete>> {
+    - MODEL_CONFIGS: Map<String, AircraftConfig> {static}
+    
+    {static} HypaHype: (2, 0)
+    
+    + PassengerDrone(model: String)
+}
+
+' Client Classes
+class Flight {
+    - number: int
+    - departure: Airport
+    - arrival: Airport
+    # aircraft: Aircraft
+    
+    + Flight(number: int, departure: Airport, arrival: Airport, aircraft: Aircraft)
+    + getAircraft(): Aircraft
+    - isAircraftValid(airport: Airport): boolean
+}
+
+class ScheduledFlight {
+    - passengers: List<Passenger>
+    - departureTime: Date
+    - currentPrice: double
+    
+    + getCapacity(): int
+    + getCrewMemberCapacity(): int
+    + getAvailableCapacity(): int
+}
+
+' Relationships
+Aircraft <|.. BaseAircraft : implements
+BaseAircraft <|-- PassengerPlane : extends
+BaseAircraft <|-- Helicopter : extends
+BaseAircraft <|-- PassengerDrone : extends
+
+BaseAircraft --> AircraftConfig : uses
+PassengerPlane ..> AircraftConfig : creates
+Helicopter ..> AircraftConfig : creates
+PassengerDrone ..> AircraftConfig : creates
+
+Flight --> Aircraft : uses
+ScheduledFlight --> Aircraft : inherits
+
+' Notes
+note right of Aircraft
+    **Target Interface**
+    • Defines uniform contract for all aircraft
+    • 3 essential methods
+    • Enables polymorphic aircraft handling
+    
+    **Metrics:**
+    • WMC: 3, CBO: 6
+    • LOC: 3 (interface)
+end note
+
+note left of BaseAircraft
+    **Abstract Adapter (DRY)**
+    • Eliminates code duplication
+    • Common constructor logic
+    • Shared getter implementations
+    • Validates model via config map
+    
+    **Metrics:**
+    • WMC: 4, DIT: 1, NOC: 3
+    • LOC: 49, AMC: 10.50
+    • LCOM: 0 (perfect cohesion)
+end note
+
+note bottom of PassengerPlane
+    **PassengerPlane (AFTER)**
+    • Only static config + constructor
+    • 82-line switch → Map lookup 
+    • Public fields → private 
+    • Extends BaseAircraft
+    
+    **Metrics Improvement:**
+    • LOC: 86 → 49 (-43%)
+    • AMC: **82.00 → 23.00** (-72%) 
+    • WMC: 1 → 2
+    • DIT: 1 → 2 (proper inheritance)
+end note
+
+note bottom of Helicopter
+    **Helicopter (AFTER)**
+    • Simplified to config only
+    • Consistent with other aircraft
+    • if-else → Map lookup 
+    
+    **Metrics:**
+    • LOC: 45 → 31 (-31%)
+    • AMC: 13.33 → 14.00
+    • Now uniform interface
+end note
+
+note bottom of PassengerDrone
+    **PassengerDrone (AFTER)**
+    • Unused field removed 
+    • Added capacity methods
+    • Consistent interface
+    
+    **Metrics:**
+    • LOC: 25 → 22 (-12%)
+    • AMC: **23.00 → 9.50** (-59%) 
+end note
+
+note top of AircraftConfig
+    **Shared Configuration**
+    • Simple data holder
+    • Eliminates duplication
+    • Used by all aircraft types
+    
+    **Impact:**
+    • Duplication: 9.5% → 0.0% 
+end note
+
+note right of Flight
+    **Client (AFTER)**
+    • Uses Aircraft interface
+    • No instanceof checks 
+    • Polymorphic aircraft handling
+    
+    **Simplified Logic:**
+    Before: Multiple instanceof + casting
+    After: aircraft.getModel() 
+end note
+
+legend top right
+    **Pattern Benefits:**
+    **Eliminated 82-line switch statement**
+    **72% AMC reduction in PassengerPlane**
+    **Code duplication: 9.5% → 0.0%**
+    **Uniform interface across all aircraft**
+    **Proper inheritance hierarchy (DIT=2)**
+    **Easy to add new aircraft types**
+    **Client code simplified**
+    
+    **Structure:**
+    • 1 Interface (Aircraft)
+    • 1 Abstract Base (BaseAircraft)
+    • 3 Concrete Classes
+    • 1 Config Class (AircraftConfig)
+    • Total: 6 classes
+endlegend
+
+@enduml

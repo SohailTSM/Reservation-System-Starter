@@ -1,0 +1,87 @@
+@startuml Factory Pattern - Before
+title Factory Pattern - Aircraft Creation (BEFORE)
+skinparam classAttributeIconSize 0
+
+class PassengerPlane {
+    + model: String
+    + passengerCapacity: int
+    + crewCapacity: int
+    + PassengerPlane(String)
+}
+
+class Helicopter {
+    - model: String
+    - passengerCapacity: int
+    + Helicopter(String)
+    + getModel(): String
+    + getPassengerCapacity(): int
+}
+
+class PassengerDrone {
+    - model: String
+    + PassengerDrone(String)
+}
+
+class "Client Code" as Client {
+    Creates aircraft directly using 'new'
+}
+
+note right of PassengerPlane
+  **Constructor with switch statement:**
+  switch (model) {
+      case "A380":
+          passengerCapacity = 500;
+          crewCapacity = 42;
+          break;
+      case "A350":
+          passengerCapacity = 320;
+          crewCapacity = 40;
+          break;
+      case "Embraer 190":
+          passengerCapacity = 25;
+          crewCapacity = 5;
+          break;
+      case "Antonov AN2":
+          passengerCapacity = 15;
+          crewCapacity = 3;
+          break;
+      default:
+          throw IllegalArgumentException;
+  }
+end note
+
+note right of Helicopter
+  **Constructor with if-else:**
+  if (model.equals("H1")) {
+      passengerCapacity = 4;
+  } else if (model.equals("H2")) {
+      passengerCapacity = 6;
+  } else {
+      throw IllegalArgumentException;
+  }
+end note
+
+note right of PassengerDrone
+  **Constructor with validation:**
+  if (model.equals("HypaHype")) {
+      this.model = model;
+  } else {
+      throw IllegalArgumentException;
+  }
+end note
+
+note bottom of Client
+  **Problems:**
+  - Direct instantiation: new PassengerPlane("A380")
+  - No centralized creation logic
+  - Validation scattered across constructors
+  - Difficult to add new aircraft types
+  - Client needs to know concrete classes
+  - No abstraction for aircraft creation
+end note
+
+Client ..> PassengerPlane : << creates >>
+Client ..> Helicopter : << creates >>
+Client ..> PassengerDrone : << creates >>
+
+@enduml

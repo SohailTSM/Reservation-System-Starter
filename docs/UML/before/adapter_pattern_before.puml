@@ -1,0 +1,93 @@
+@startuml Adapter Pattern - Before
+title Adapter Pattern - Aircraft Interface (BEFORE)
+skinparam classAttributeIconSize 0
+
+class PassengerPlane {
+    + model: String
+    + passengerCapacity: int
+    + crewCapacity: int
+    + PassengerPlane(String)
+}
+
+class Helicopter {
+    - model: String
+    - passengerCapacity: int
+    + Helicopter(String)
+    + getModel(): String
+    + getPassengerCapacity(): int
+}
+
+class PassengerDrone {
+    - model: String
+    + PassengerDrone(String)
+}
+
+class Flight {
+    - number: int
+    - departure: Airport
+    - arrival: Airport
+    - aircraft: Object
+    + Flight(int, Airport, Airport, Object)
+    + getNumber(): int
+    + getDeparture(): Airport
+    + getArrival(): Airport
+    + getAircraft(): Object
+    - isAircraftValid(Airport): boolean
+    - checkValidity(): void
+    + toString(): String
+}
+
+class ScheduledFlight {
+    - departureTime: Date
+    - currentPrice: double
+    - passengers: List<Passenger>
+    + ScheduledFlight(int, Airport, Airport, Object, Date)
+    + ScheduledFlight(int, Airport, Airport, Object, Date, double)
+    + addPassengers(List<Passenger>): void
+    + removePassengers(List<Passenger>): void
+    + getDepartureTime(): Date
+    + getCurrentPrice(): double
+    + setCurrentPrice(double): void
+    + getPassengers(): List<Passenger>
+    + getAvailableCapacity(): int
+    + getCapacity(): int
+    + getCrewMemberCapacity(): int
+}
+
+note top of PassengerPlane
+  **Problems:**
+  - Public fields (encapsulation violation)
+  - 82-line switch statement in constructor
+  - AMC = 82.00 (highest in codebase!)
+  - No common interface with other aircraft
+end note
+
+note top of Helicopter
+  **Problems:**
+  - Different interface than PassengerPlane
+  - Uses if-else instead of switch
+  - Private fields with getters
+  - Inconsistent design
+end note
+
+note top of PassengerDrone
+  **Problems:**
+  - Different interface again
+  - Hardcoded capacity (not exposed)
+  - No getter methods
+  - Inconsistent with others
+end note
+
+note bottom of Flight
+  Uses Object type for aircraft
+  - No type safety
+  - instanceof checks needed
+  - CBO = 9 (high coupling)
+end note
+
+Flight o-- PassengerPlane : uses >
+Flight o-- Helicopter : uses >
+Flight o-- PassengerDrone : uses >
+Flight <|-- ScheduledFlight
+
+@enduml

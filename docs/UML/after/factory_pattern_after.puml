@@ -1,0 +1,213 @@
+@startuml Factory Pattern - AFTER Implementation
+
+title Factory Pattern - Aircraft Creation (AFTER)\nFlight Reservation System - Team 37
+
+' Style configuration
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam backgroundColor #FFFFFF
+skinparam class {
+    BackgroundColor<<Factory>> #FFE0B2
+    BorderColor<<Factory>> #E65100
+    BackgroundColor<<Product>> #FFF9C4
+    BorderColor<<Product>> #F57F17
+    BackgroundColor<<Interface>> #E1F5FE
+    BorderColor<<Interface>> #01579B
+    BackgroundColor<<Client>> #E8F5E9
+    BorderColor<<Client>> #2E7D32
+}
+
+' Product Interface
+interface Aircraft <<Interface>> {
+    + {abstract} getModel(): String
+    + {abstract} getPassengerCapacity(): int
+    + {abstract} getCrewCapacity(): int
+}
+
+' Factory Class
+class AircraftFactory <<Factory>> {
+    + {static} createPassengerPlane(model: String): PassengerPlane
+    + {static} createHelicopter(model: String): Helicopter
+    + {static} createPassengerDrone(model: String): PassengerDrone
+    + {static} createAircraft(type: String, model: String): Aircraft
+}
+
+' Concrete Products
+class PassengerPlane <<Product>> {
+    - model: String
+    - passengerCapacity: int
+    - crewCapacity: int
+    - MODEL_CONFIGS: Map {static}
+    
+    + PassengerPlane(model: String)
+    + getModel(): String
+    + getPassengerCapacity(): int
+    + getCrewCapacity(): int
+}
+
+class Helicopter <<Product>> {
+    - model: String
+    - passengerCapacity: int
+    - crewCapacity: int
+    - MODEL_CONFIGS: Map {static}
+    
+    + Helicopter(model: String)
+    + getModel(): String
+    + getPassengerCapacity(): int
+    + getCrewCapacity(): int
+}
+
+class PassengerDrone <<Product>> {
+    - model: String
+    - passengerCapacity: int
+    - crewCapacity: int
+    - MODEL_CONFIGS: Map {static}
+    
+    + PassengerDrone(model: String)
+    + getModel(): String
+    + getPassengerCapacity(): int
+    + getCrewCapacity(): int
+}
+
+' Client
+class Runner <<Client>> {
+    - aircrafts: List<Aircraft> {static}
+    - airports: List<Airport> {static}
+    - flights: List<Flight> {static}
+    
+    + main(args: String[]): void
+}
+
+' Relationships
+Aircraft <|.. PassengerPlane : implements
+Aircraft <|.. Helicopter : implements
+Aircraft <|.. PassengerDrone : implements
+
+AircraftFactory ..> PassengerPlane : creates
+AircraftFactory ..> Helicopter : creates
+AircraftFactory ..> PassengerDrone : creates
+AircraftFactory ..> Aircraft : returns
+
+Runner --> AircraftFactory : uses
+Runner --> Aircraft : stores
+
+' Sequence Diagram (Usage Example)
+note as N1
+    **Usage Example (Before):**
+    ```java
+    // Client needs to know concrete types
+    PassengerPlane plane = new PassengerPlane("A380");
+    Helicopter heli = new Helicopter("H1");
+    PassengerDrone drone = new PassengerDrone("HypaHype");
+    
+    // No validation until runtime exception
+    ```
+    
+    **Usage Example (After):**
+    ```java
+    // Through Factory - Centralized creation
+    Aircraft plane = AircraftFactory.createPassengerPlane("A380");
+    Aircraft heli = AircraftFactory.createHelicopter("H1");
+    Aircraft drone = AircraftFactory.createPassengerDrone("HypaHype");
+    
+    // Or generic method with type parameter
+    Aircraft aircraft = AircraftFactory.createAircraft("plane", "A380");
+    
+    // Consistent validation, centralized logic
+    ```
+end note
+
+note right of AircraftFactory
+    **Factory Methods:**
+    
+    1. **createPassengerPlane(model)**
+       • Returns: PassengerPlane
+       • Validates model
+       • Complexity: 1
+    
+    2. **createHelicopter(model)**
+       • Returns: Helicopter
+       • Validates model
+       • Complexity: 1
+    
+    3. **createPassengerDrone(model)**
+       • Returns: PassengerDrone
+       • Validates model
+       • Complexity: 1
+    
+    4. **createAircraft(type, model)**
+       • Returns: Aircraft (polymorphic)
+       • Switch on type parameter
+       • Complexity: 17 (could be improved)
+       • Handles: "plane", "helicopter", "drone"
+    
+    **Metrics:**
+    • WMC: 5, CBO: 5
+    • RFC: 14, LCOM: 10
+    • LOC: 104, AMC: 19.80
+end note
+
+note left of Runner
+    **Client Code (AFTER)**
+    • Uses factory methods
+    • No direct instantiation 
+    • Doesn't know concrete types
+    • Works with Aircraft interface
+    
+    **Before:**
+    ```java
+    new PassengerPlane("A380")
+    new Helicopter("H1")
+    ```
+    
+    **After:**
+    ```java
+    AircraftFactory.createPassengerPlane("A380")
+    AircraftFactory.createHelicopter("H1")
+    ```
+    
+    **Benefits:**
+    • Centralized validation
+    • Easy to change creation logic
+    • Client decoupled from concrete types
+end note
+
+note bottom of PassengerPlane
+    **Products**
+    • Implement Aircraft interface
+    • Created only via Factory
+    • Validation in constructors
+    • Configuration via static maps
+    
+    **All products have:**
+    • Model validation
+    • Capacity configuration
+    • Uniform interface
+end note
+
+legend top right
+    **Factory Pattern Benefits:**
+    Centralized aircraft creation
+    Consistent validation logic
+    Client decoupled from concrete classes
+    Easy to add new aircraft types
+    Type-based creation flexibility
+    Single responsibility for creation
+    
+    **Combined with Adapter Pattern:**
+    Factory + Uniform Interface = Perfect match
+    Clients use Aircraft interface
+    Factory provides appropriate implementations
+    
+    **Classes:**
+    • 1 Factory (AircraftFactory)
+    • 3 Products (concrete aircraft)
+    • 1 Product Interface (Aircraft)
+    • Total: 5 classes
+    
+    **Potential Improvement:**
+    Consider strategy pattern for createAircraft()
+    to reduce complexity (currently 17)
+endlegend
+
+@enduml
